@@ -37,6 +37,9 @@ JsonNode? Evaluate(JsonNode? template, JsonObject? context = null)
 
 Most of the time, this is all you'll need.  Below are a few usage examples.  (You may notice a pattern.)
 
+> The examples parse the template and context from text.  If you build them in code instead, use `decimal` for fractional numbers (e.g. `4.789m`).  On .Net 11, a node built from a `double` or `float` carries its exact binary value, so `new JsonObject { ["num"] = 4.789 }` supplies `4.7889999999999997015720509808` to the template.  This changes the results of comparisons (`==`, `in`, `$find`, etc.), arithmetic, and string interpolation.  Nodes parsed from JSON text are not affected.  See [Floating point values and .Net 11](/more/json-more/#more-net11-floats) for details.
+{: .prompt-warning }
+
 ### String interpolation
 
 Within strings, the `${}` construct denotes an expression to be evaluated.

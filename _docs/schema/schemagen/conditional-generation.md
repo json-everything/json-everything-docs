@@ -148,6 +148,15 @@ These attributes, which take the same parameters as `[If]`, will add different k
 
 The value for these attributes is a `double`, however for any non-numeric types, if the value is less than zero, the attributes will not be added as the associated keywords are lengths and counts where negatives don't make sense.
 
+For numeric types, the `double` is converted to `decimal` when the keyword is generated.  [.Net 11 changed this conversion](./schema-generation#schema-schemagen-net11-rounding), so under runtime generation a fractional value such as `0.1` produces `0.1000000000000000055511151231` instead of `0.1`.  To keep the .Net 10 and earlier result, set the `UseNet10CompatibleRounding` property, which was added in v7.5.0.  It defaults to `false`, which leaves the conversion to the runtime.
+
+```c#
+[IfMin(nameof(Value), 0.1, "group", UseNet10CompatibleRounding = true)]
+[IfMax(nameof(Value), 4.789, "group", IsExclusive = true, UseNet10CompatibleRounding = true)]
+```
+
+The property has no effect on .Net 10 and earlier, for non-numeric target properties, or for source generation, which reads the value as written.
+
 #### Examples {#ifminmax-examples}
 
 Let's first take a look at creating a condition on a range of values for an integer property.

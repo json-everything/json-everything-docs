@@ -41,3 +41,6 @@ The following attributes are supported:
 |`[RegularExpression()]`|Produces a `pattern` keyword.|
 |`[StringLength()]`|Produces `minLength` and/or `maxLength` keywords.|
 |`[UrlAttribute]`|Produces a `format: uri` keyword.|
+
+> `[Range]` bounds given as `double` are converted to `decimal` for the schema.  [.Net 11 changed this conversion](./schema-generation#schema-schemagen-net11-rounding), so when running on .Net 11, a bound such as `4.789` produces `4.7889999999999997015720509808`.  `[Range]` has no option to restore the previous rounding.  Where exact fractional bounds matter, use `[Minimum]` and `[Maximum]` with `useNet10CompatibleRounding` instead.
+{: .prompt-warning }

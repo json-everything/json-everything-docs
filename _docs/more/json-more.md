@@ -28,6 +28,50 @@ Additionally, an `IEqualityComparer<JsonNode>` is supplied (`JsonNodeEqualityCom
 > Comparers are also supplied for `JsonDocument` and `JsonElement`.
 {: .prompt-info }
 
+## Floating point values and .Net 11 {#more-net11-floats}
+
+A `JsonNode` that is built from a .Net value keeps that value in its original type.  When this library needs the number, e.g. for `.GetNumber()`, `.IsEquivalentTo()`, or `.GetEquivalenceHashCode()`, it converts the value to `decimal`.
+
+.Net 11 [changed how `double` and `float` are converted to `decimal`](https://learn.microsoft.com/en-us/dotnet/core/compatibility/11).  .Net 10 and earlier round to 15 significant digits (7 for `float`) during the conversion, which hides the fact that most fractional values cannot be represented exactly in binary.  .Net 11 converts the exact binary value instead.  As a result, a node built from a `double` or `float` no longer equals the number it appears to hold.
+
+```c#
+JsonNode built = 4.789;                     // holds a double
+JsonNode parsed = JsonNode.Parse("4.789");  // holds the JSON text
+
+var number = built.AsValue().GetNumber();
+// .Net 10 and earlier: 4.789
+// .Net 11:             4.7889999999999997015720509808
+
+var equal = built.IsEquivalentTo(parsed);
+// .Net 10 and earlier: true
+// .Net 11:             false
+```
+
+> Both nodes still serialize as `4.789`, so printing the values (in a failed test assertion, for example) shows them as identical.
+{: .prompt-warning }
+
+This change comes from the runtime, not from this library.  It occurs when the application runs on .Net 11, regardless of which version of _Json.More.Net_ is installed.  Because the other `json-everything` libraries that operate on `JsonNode` read numbers the same way, it also affects comparisons and arithmetic in _JsonPath.Net_, _JsonPatch.Net_, _JsonLogic_, and _JsonE.Net_.
+
+The following are not affected:
+
+- nodes parsed from JSON text (`JsonNode.Parse()`, deserialization, etc.)
+- nodes built from `decimal` or integer values
+- `double` and `float` values that have an exact binary representation (e.g. `0.5`, `0.25`, `0.125`)
+
+When building JSON in code, use `decimal` for fractional numbers.
+
+```c#
+JsonNode node = 4.789m;
+var obj = new JsonObject { ["price"] = 4.789m };
+```
+
+When the value is already a `double` or `float`, convert it through its text form so that the node holds the number as it would be written in JSON.
+
+```c#
+double value = GetValue();
+JsonNode? node = value.AsJsonElement().AsNode();
+```
+
 ## Explicitly specifying JSON null with `JsonNull` {#more-null}
 
 > As of _Json.More.Net_ v6, the `JsonNull` type has been removed.  I still believe there needs to be a distinction between .Net null and JSON `null`, but trying to inject that distinction into a system that doesn't use it creates confusion.  I recommend using a `Try...(..., out JsonNode? value)` pattern instead.

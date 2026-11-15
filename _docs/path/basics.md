@@ -144,6 +144,9 @@ This will return a results object that contains the resulting nodelist or an err
 
 A node contains both the value that was found and the location in the instance _where_ it was found.  The location is always represented using the "canonical," bracketed format.
 
+> When building the instance in code, use `decimal` for fractional numbers (e.g. `8.95m`).  On .Net 11, a node built from a `double` or `float` carries its exact binary value, so `new JsonObject { ["price"] = 8.95 }` holds a number that is not quite `8.95`.  A filter such as `$[?@.price == 8.95]` then does not select it, and the other comparison operators can give unexpected results at the boundary.  Nodes parsed from JSON text are not affected.  See [Floating point values and .Net 11](/more/json-more/#more-net11-floats) for details.
+{: .prompt-warning }
+
 ### Deferred Execution
 
 The nodelist is an `IEnumerable<Node>` and works like any other Linq query.  That is, it is a [deferred execution](https://learn.microsoft.com/en-us/dotnet/standard/linq/deferred-execution-lazy-evaluation#deferred-execution) query, meaning that it is not actually evaluated until you request results.  Additionally, if the dataset changes, and you request results again _without changing the query_, you'll get different results based on the new dataset.

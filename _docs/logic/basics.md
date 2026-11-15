@@ -43,6 +43,9 @@ var result = JsonLogic.Apply(rule, data);
 
 That's it.
 
+> When building the rule or data in code, use `decimal` for fractional numbers (e.g. `4.789m`).  On .Net 11, a node built from a `double` or `float` carries its exact binary value, so `new JsonObject { ["foo"] = 4.789 }` supplies `4.7889999999999997015720509808` to the rule.  Comparisons such as `{"==": [{"var": "foo"}, 4.789]}` then return `false`, and arithmetic results carry the extra digits.  Nodes parsed from JSON text are not affected.  See [Floating point values and .Net 11](/more/json-more/#more-net11-floats) for details.
+{: .prompt-warning }
+
 ### Native AOT support
 
 There's nothing that needs serializing and there's no reflection, so it's fully AOT-compatible.

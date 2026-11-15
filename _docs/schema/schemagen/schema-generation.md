@@ -170,6 +170,54 @@ For POCOs, read-only properties and fields will be marked with a `readOnly` keyw
 
 Lastly, property names will either be listed as declared in code (default) or sorted by name.  This is controlled via the `SchemaGeneratorConfiguration.PropertyOrder` property.
 
+### Fractional attribute values and .Net 11 {#schema-schemagen-net11-rounding}
+
+Because `decimal` is not a valid attribute parameter type, `[Minimum]`, `[Maximum]`, `[ExclusiveMinimum]`, `[ExclusiveMaximum]`, and `[MultipleOf]` accept their value as a `double` and convert it to `decimal` for the schema.
+
+.Net 11 [changed how `double` is converted to `decimal`](https://learn.microsoft.com/en-us/dotnet/core/compatibility/11).  .Net 10 and earlier round the `double` to 15 significant digits during the conversion, which hides the fact that most fractional values cannot be represented exactly in binary.  .Net 11 converts the exact binary value instead.  For runtime (reflection-based) generation, this changes the keyword values that these attributes produce.
+
+```c#
+public class Foo
+{
+    [Minimum(4.789)]
+    public decimal Bar { get; set; }
+}
+```
+
+|Runtime|Generated keyword|
+|:-|:-|
+|.Net 10 and earlier|`"minimum": 4.789`|
+|.Net 11|`"minimum": 4.7889999999999997015720509808`|
+
+Integers and fractions that have an exact binary representation (e.g. `0.5`, `0.25`, `0.125`) are not affected.
+
+> This change comes from the runtime, not from this library.  It occurs when the application runs on .Net 11, regardless of which version of _JsonSchema.Net.Generation_ is installed.
+{: .prompt-warning }
+
+To keep the previous values, each of these attributes has an optional `useNet10CompatibleRounding` constructor parameter, added in _JsonSchema.Net.Generation_ v7.5.0.
+
+- `false` (default) uses the conversion provided by the runtime, so the generated value depends on the .Net version.
+- `true` applies the .Net 10 rounding (15 significant digits) when running on .Net 11.  It has no effect on .Net 10 and earlier, which already round this way.
+
+```c#
+public class Foo
+{
+    [Minimum(4.789)]        // runtime decides: 4.7889999999999997015720509808 on .Net 11
+    public decimal Bar { get; set; }
+
+    [Minimum(4.789, true)]  // always 4.789
+    public decimal Baz { get; set; }
+
+    [Maximum(10.1, useNet10CompatibleRounding: true, GenericParameter = 0)]  // always 10.1
+    public List<decimal> Values { get; set; }
+}
+```
+
+The conditional attributes `[IfMin]` and `[IfMax]` provide the same option as a [`UseNet10CompatibleRounding` property](./conditional-generation#if-min-max).
+
+> [Source generation](./automatic-generation) is not affected.  It reads the value as it is written in the code, so `[Minimum(4.789)]` produces `4.789` on all frameworks, and `useNet10CompatibleRounding` is not needed.
+{: .prompt-info }
+
 ### Setting identifiers and referencing external schemas
 
 In JSON Schema, the `$id` keyword is the primary way to create an identifier for a schema.  To create an identifier for a .Net type, you'll use the `[Id]` attribute along with a URI.  This has two effects:
@@ -492,6 +540,9 @@ The `AddConstraints()` method works exactly the same as in the generator class. 
 
 > `.IsNumber()` is an extension method on `Type` that determines if it's a numeric type.  It is defined in Json.More.Net.  There are a few more of these helper extensions as well.
 {: .prompt-info }
+
+> The cast from `double` to `decimal` shown here is simplified, and its result [differs under .Net 11](#schema-schemagen-net11-rounding).  The built-in attributes take an additional `useNet10CompatibleRounding` parameter and convert using the `.ConvertToDecimal()` extension method on `double`, which is defined in `DotnetCompatibility` (_JsonSchema.Net_ v9.7.0).  Passing `true` to that method applies the .Net 10 rounding, and you can use it to offer the same option in your own attributes.
+{: .prompt-warning }
 
 The occasion may arise where you want to handle an attribute that's defined in some other assembly, and you can't make it implement `IAttributeHandler<T>`.  For these cases, just implement the handler class, and then add it using one of the `AttributeHandler.AddHandler()` static methods.  A handler can be removed using the `AttributeHandler.RemoveHandler<T>()` static method, passing the handler type for `T`.
 

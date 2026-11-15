@@ -64,6 +64,9 @@ var patch = new JsonPatch(PatchOperation.Add("/foo/bar", "baz"),
 
 That's it!
 
+> Use `decimal` for fractional numbers in operation values and in documents that are built in code (e.g. `4.789m`).  On .Net 11, a node built from a `double` or `float` carries its exact binary value, so `PatchOperation.Test("/foo/biz", 4.789)` fails against a parsed document that contains `4.789`.  For the same reason, [generating a patch](#patch-generation) between a parsed document and one built with `double` values produces `replace` operations for numbers that appear to be equal.  Nodes parsed from JSON text are not affected.  See [Floating point values and .Net 11](/more/json-more/#more-net11-floats) for details.
+{: .prompt-warning }
+
 ## Generating Patches {#patch-generation}
 
 If you know what your start and end states are, but you want to find the differences, you can do that by generating a patch.
