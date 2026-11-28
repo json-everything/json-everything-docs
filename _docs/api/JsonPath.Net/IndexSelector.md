@@ -15,6 +15,7 @@ order: "10.08.005"
 **Implemented interfaces:**
 
 - ISelector
+- IEquatable\<IndexSelector\>
 
 Represents an index selector.
 
@@ -41,6 +42,36 @@ public void BuildString(StringBuilder builder)
 | builder | StringBuilder | The string builder. |
 
 
+### Equals(IndexSelector other)
+
+Indicates whether the current object is equal to another object of the same type.
+
+#### Declaration
+
+```c#
+public bool Equals(IndexSelector other)
+```
+
+
+#### Returns
+
+
+
+### Equals(object obj)
+
+Determines whether the specified object is equal to the current object.
+
+#### Declaration
+
+```c#
+public override bool Equals(object obj)
+```
+
+
+#### Returns
+
+
+
 ### Evaluate(Node match, JsonNode rootNode)
 
 Evaluates the selector.
@@ -62,6 +93,21 @@ public IEnumerable<Node> Evaluate(Node match, JsonNode rootNode)
 A collection of nodes.
             
 Semantically, this is a nodelist, but leaving as IEnumerable&lt;Node&gt; allows for deferred execution.
+
+### GetHashCode()
+
+Serves as the default hash function.
+
+#### Declaration
+
+```c#
+public override int GetHashCode()
+```
+
+
+#### Returns
+
+
 
 ### ToString()
 

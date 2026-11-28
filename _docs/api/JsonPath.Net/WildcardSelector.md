@@ -16,6 +16,7 @@ order: "10.08.030"
 
 - ISelector
 - IHaveShorthand
+- IEquatable\<WildcardSelector\>
 
 Represents a wildcard selector, `[*]` or `.*`.
 
@@ -34,6 +35,36 @@ public void BuildString(StringBuilder builder)
 | Parameter | Type | Description |
 |---|---|---|
 | builder | StringBuilder | The string builder. |
+
+
+### Equals(WildcardSelector other)
+
+Indicates whether the current object is equal to another object of the same type.
+
+#### Declaration
+
+```c#
+public bool Equals(WildcardSelector other)
+```
+
+
+#### Returns
+
+
+
+### Equals(object obj)
+
+Determines whether the specified object is equal to the current object.
+
+#### Declaration
+
+```c#
+public override bool Equals(object obj)
+```
+
+
+#### Returns
+
 
 
 ### Evaluate(Node match, JsonNode rootNode)
@@ -57,6 +88,21 @@ public IEnumerable<Node> Evaluate(Node match, JsonNode rootNode)
 A collection of nodes.
             
 Semantically, this is a nodelist, but leaving as IEnumerable&lt;Node&gt; allows for deferred execution.
+
+### GetHashCode()
+
+Serves as the default hash function.
+
+#### Declaration
+
+```c#
+public override int GetHashCode()
+```
+
+
+#### Returns
+
+
 
 ### ToString()
 
