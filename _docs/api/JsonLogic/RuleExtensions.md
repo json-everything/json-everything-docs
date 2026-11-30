@@ -12,13 +12,13 @@ order: "10.11.040"
  🡒 
 `object`
 
-Calls **Json.Logic.Rule.Apply(System.Text.Json.Nodes.JsonNode,System.Text.Json.Nodes.JsonNode)** with no data.
+Calls **Json.Logic.Rule.Apply(System.Text.Json.Nodes.JsonNode)** with no data.
 
 ## Methods
 
 ### Apply(this Rule rule)
 
-Calls **Json.Logic.Rule.Apply(System.Text.Json.Nodes.JsonNode,System.Text.Json.Nodes.JsonNode)** with no data.
+Calls **Json.Logic.Rule.Apply(System.Text.Json.Nodes.JsonNode)** with no data.
 
 #### Declaration
 

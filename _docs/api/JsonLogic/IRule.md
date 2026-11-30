@@ -14,19 +14,19 @@ Defines functionality for a model-less approach to evaluating JSON Logic rules.
 
 ## Methods
 
-### Apply(JsonNode args, EvaluationContext context)
+### Apply(JsonArray args, EvaluationContext context)
 
 Applies the rule.
 
 #### Declaration
 
 ```c#
-public abstract JsonNode Apply(JsonNode args, EvaluationContext context)
+public abstract JsonNode Apply(JsonArray args, EvaluationContext context)
 ```
 
 | Parameter | Type | Description |
 |---|---|---|
-| args | JsonNode | The arguments. |
+| args | JsonArray | The rule's arguments. |
 | context | EvaluationContext | The context. |
 
 

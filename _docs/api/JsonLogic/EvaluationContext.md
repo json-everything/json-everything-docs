@@ -54,7 +54,7 @@ public void Push(JsonNode newContext)
 
 ### TryFind(string path, out JsonNode result)
 
-Attempts to resolve a variable path within the entire context.
+Attempts to resolve a variable path within **Json.Logic.EvaluationContext.CurrentValue**.
 
 #### Declaration
 
@@ -65,7 +65,7 @@ public bool TryFind(string path, out JsonNode result)
 | Parameter | Type | Description |
 |---|---|---|
 | path | string | The variable path. |
-| result | out JsonNode | The result, if found; null otherwise.. |
+| result | out JsonNode | The result, if found; null otherwise. |
 
 
 #### Returns
