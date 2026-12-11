@@ -18,7 +18,8 @@ Provides static methods for performing mathematical operations and comparisons o
 ## Remarks
 
 The methods in this class are designed to work directly with the textual representation of JSON
-            numbers, enabling precise comparison and divisibility checks without converting to .NET numeric types. This is
+            numbers, enabling precise comparison and divisibility checks without converting to .NET numeric types. Numbers that
+            are integers within the range of **System.Int64** are compared as **System.Int64** values, which is exact. This is
             useful for scenarios where exact JSON number semantics are required, such as schema validation or custom JSON
 
 ## Methods

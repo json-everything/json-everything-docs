@@ -86,5 +86,5 @@ public virtual object ValidateKeywordValue(JsonElement value)
 
 #### Returns
 
-An object that is shared with the other methods.  This object is saved to **Json.Schema.KeywordData.Value**.
+The regular expressions as a **System.Text.RegularExpressions.Regex** array, in the order **Json.Schema.Keywords.PatternPropertiesKeyword.BuildSubschemas(Json.Schema.KeywordData,Json.Schema.BuildContext)** builds their
 
