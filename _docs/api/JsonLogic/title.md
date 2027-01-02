@@ -4,5 +4,5 @@ bookmark: JsonLogic
 permalink: /api/JsonLogic/:title/
 folder: true
 order: "10.11"
-version: "7.0.0"
+version: "7.0.1"
 ---
